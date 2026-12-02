@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NaI(Tl) Dedektörü Rezervasyonu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE   lab notice board: direct, practical, readable at arm's length on a phone
+IDEA    the detector's booking sheet pinned next to the instrument
+PICTURE the month itself: one card per day, two slots, free ones glow yellow
+COLOUR  deep navy band, white cards, caution-yellow for "free"; group colours as pills
+TYPE    Barlow Condensed for dates/titles, Barlow for body
+LAYOUT  header band, legend + filter row, single column of day cards (two columns ≥ 900px)
+*/
+:root{color-scheme:light dark;
+  --navy:#0b1f3a;--yellow:#f9c62a;
+  --bg:light-dark(#eef1f5,#0a1424);--card:light-dark(#ffffff,#13223a);
+  --ink:light-dark(#0e1726,#e8edf5);--mute:light-dark(#5d6b80,#93a3ba);
+  --line:light-dark(#dde3eb,#24354f);--fixed:light-dark(#e9ecf1,#1c2b44);
+  --err:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--navy);color:#fff;padding:28px max(5vw,16px) 22px}
+header h1{font:700 clamp(32px,7vw,48px)/1.05 "Barlow Condensed",sans-serif;margin:0;text-wrap:balance}
+header h1 span{color:var(--yellow);display:block}
+header p{margin:10px 0 0;color:#c9d4e3;font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--card)}
+@media(min-width:900px){.bar{position:sticky;top:0;z-index:2}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.dot{width:12px;height:12px;border-radius:3px;flex:none}
+.bar label.toggle{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;cursor:pointer;min-height:44px}
+.bar input[type=checkbox]{width:20px;height:20px;accent-color:var(--navy)}
+main{padding:18px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+#durum{color:var(--mute);font-size:14px;margin:0 0 14px}
+#gunler{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:900px){#gunler{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gun{background:var(--card);border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:72px minmax(0,1fr);overflow:hidden}
+.gun.gecmis{opacity:.5}
+.gun.bugun{border-color:var(--yellow);box-shadow:0 0 0 2px var(--yellow)}
+.tarih{background:var(--navy);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 4px;text-align:center}
+.tarih b{font:700 34px/1 "Barlow Condensed",sans-serif}
+.tarih small{font-size:13px;color:#c9d4e3;margin-top:4px}
+.slotlar{display:grid;gap:8px;padding:10px}
+.slot{display:flex;align-items:center;gap:10px;min-height:44px}
+.slot .ad{font:600 15px/1.2 "Barlow Condensed",sans-serif;width:64px;flex:none;color:var(--mute);text-transform:none}
+.slot .ad small{display:block;font:400 12px Barlow,sans-serif;white-space:nowrap}
+.icerik{flex:1;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer}
+.bos{flex:1;min-height:44px;border:2px dashed var(--yellow);background:light-dark(#fff8dc,#2a2610);color:var(--ink);border-radius:8px;font-weight:600;text-align:left;padding:8px 12px}
+.bos:hover,.bos:focus-visible{background:var(--yellow);color:#0b1f3a;outline:none}
+.pill{border-radius:8px;padding:8px 12px;font-weight:600;flex:1;line-height:1.25}
+.pill small{display:block;font-weight:400;font-size:13px;opacity:.85}
+.sabit{background:var(--fixed);color:var(--mute)}
+.iptalBtn{background:none;border:0;color:var(--mute);text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px}
+.gizli{display:none!important}
+dialog{border:0;border-radius:14px;padding:0;width:min(440px,94vw);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(5,12,24,.6)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{margin:0;font:700 26px/1.1 "Barlow Condensed",sans-serif}
+dialog .alt{margin:0;color:var(--mute);font-size:15px}
+dialog label{display:grid;gap:4px;font-weight:600;font-size:14px}
+dialog input,dialog select,dialog textarea{font:16px Barlow,sans-serif;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px}
+dialog textarea{min-height:70px;resize:vertical}
+.satir{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.butonlar{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.ana{background:var(--navy);color:#fff;border:0;border-radius:8px;padding:0 18px;min-height:44px;font-weight:600}
+.ikincil{background:none;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:0 16px;min-height:44px}
+.hata{color:var(--err);font-size:14px;margin:0;min-height:1em}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+footer{color:var(--mute);font-size:13px;text-align:center;padding:0 16px 32px}
+</style>
+</head>
+<body>
+<header>
+  <h1>NaI(Tl) Dedektörü <span>Rezervasyon</span></h1>
+  <p>Gündüz 09:00–17:00 · Gece 17:00–09:00 (uzun sayım) · Her sabah 08:45 Cs-137 QC kontrolü</p>
+</header>
+<div class="bar">
+  <div id="lejant" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>
+  <label class="toggle"><input type="checkbox" id="sadeceBos"> Sadece boş slotlar</label>
+</div>
+<main>
+  <p id="durum">Takvim yükleniyor…</p>
+  <div id="gunler"></div>
+</main>
+<footer>Boş bir slota dokun, bilgilerini yaz. İptal için rezervasyonda belirlediğin 4 haneli şifre gerekir.</footer>
+
+<dialog id="rezDlg">
+  <form method="dialog" id="rezForm">
+    <h2>Slot rezervasyonu</h2>
+    <p class="alt" id="rezSlot"></p>
+    <label>Ad Soyad<input name="ad" required maxlength="80" autocomplete="name"></label>
+    <label>Grup<select name="grup" id="grupSec" required></select></label>
+    <div class="satir">
+      <label>Numune sayısı<input name="numune" inputmode="numeric" pattern="[0-9]*" maxlength="4"></label>
+      <label>İptal şifresi (4 hane)<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+    </div>
+    <label>Ölçüm açıklaması<textarea name="aciklama" maxlength="300" placeholder="Örn. toprak numunesi, Marinelli kabı, 24 saat"></textarea></label>
+    <p class="hata" id="rezHata"></p>
+    <div class="butonlar"><button type="button" class="ikincil" data-kapat>Vazgeç</button><button class="ana" type="submit">Rezerve et</button></div>
+  </form>
+</dialog>
+
+<dialog id="iptalDlg">
+  <form method="dialog" id="iptalForm">
+    <h2>Rezervasyonu iptal et</h2>
+    <p class="alt" id="iptalSlot"></p>
+    <label>İptal şifresi<input name="pin" required inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off"></label>
+    <p class="hata" id="iptalHata"></p>
+    <div class="butonlar"><button type="button" class="ikincil" data-kapat>Vazgeç</button><button class="ana" type="submit">İptal et</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+  // ▼▼▼ Apps Script web uygulaması adresini buraya yapıştır (…/exec ile biter) ▼▼▼
+  const API = 'BURAYA_WEB_UYGULAMASI_ADRESI';
+  // ▲▲▲
+
+  const RENKLER = ['#cfe2ff', '#d1f0d8', '#ffe0c2', '#e6dcf5', '#fde2e4', '#d7f3f0'];
+  const AYLAR = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const $ = s => document.querySelector(s);
+  let veri = null, aktifSlot = null;
+
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const renk = g => { const i = veri ? veri.gruplar.indexOf(g) : -1; return i >= 0 ? RENKLER[i % RENKLER.length] : '#e9ecf1'; };
+
+  function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 3200); }
+
+  async function yukle(sessiz) {
+    if (API.startsWith('BURAYA')) { $('#durum').textContent = 'Kurulum eksik: index.html içindeki API adresini girin.'; return; }
+    try {
+      const r = await fetch(API, { cache: 'no-store' });
+      const d = await r.json();
+      if (!d.ok) throw new Error(d.hata || 'Veri alınamadı');
+      veri = d; ciz();
+      const t = new Date(d.guncelleme);
+      $('#durum').textContent = 'Son güncelleme ' + t.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' · sayfa her dakika yenilenir';
+    } catch (e) {
+      if (!sessiz || !veri) $('#durum').textContent = 'Takvime ulaşılamadı. İnternet bağlantını kontrol edip sayfayı yenile.';
+    }
+  }
+
+  function ciz() {
+    const lej = $('#lejant'); lej.textContent = '';
+    veri.gruplar.forEach(g => { const c = el('span', 'chip'); const d = el('span', 'dot'); d.style.background = renk(g); c.append(d, document.createTextNode(g)); lej.append(c); });
+    const b = el('span', 'chip'); const bd = el('span', 'dot'); bd.style.cssText = 'border:2px dashed var(--yellow)'; b.append(bd, document.createTextNode('Boş')); lej.append(b);
+
+    const sel = $('#grupSec'); const onceki = sel.value; sel.textContent = '';
+    sel.append(new Option('Seçin…', ''));
+    veri.gruplar.forEach(g => sel.append(new Option(g, g)));
+    sel.value = onceki;
+
+    const kap = $('#gunler'); kap.textContent = '';
+    const sadeceBos = $('#sadeceBos').checked;
+    veri.gunler.forEach(g => {
+      const [y, m, d] = g.tarih.split('-').map(Number);
+      const gecmis = g.tarih < veri.bugun;
+      const bosVar = !gecmis && g.slotlar.some(s => s.durum === 'bos');
+      const kart = el('article', 'gun' + (gecmis ? ' gecmis' : '') + (g.tarih === veri.bugun ? ' bugun' : ''));
+      if (sadeceBos && !bosVar) kart.classList.add('gizli');
+      const t = el('div', 'tarih'); t.append(el('b', null, d), el('small', null, g.gun));
+      const sl = el('div', 'slotlar');
+      g.slotlar.forEach(s => {
+        const row = el('div', 'slot');
+        const ad = el('div', 'ad', s.ad.split(' ')[0]); ad.append(el('small', null, s.ad.includes('Gündüz') ? '09–17' : '17–09'));
+        const ic = el('div', 'icerik');
+        if (s.durum === 'bos') {
+          if (gecmis) ic.append(el('div', 'pill sabit', 'Geçti'));
+          else { const btn = el('button', 'bos', 'Boş · Rezerve et'); btn.type = 'button'; btn.addEventListener('click', () => rezAc(s, g)); ic.append(btn); }
+        } else if (s.durum === 'sabit') {
+          ic.append(el('div', 'pill sabit', s.metin));
+        } else {
+          const p = el('div', 'pill', s.grup); p.style.background = renk(s.grup); p.style.color = '#0b1f3a';
+          p.append(el('small', null, s.kisi)); ic.append(p);
+          if (s.iptal && !gecmis) { const ib = el('button', 'iptalBtn', 'İptal'); ib.type = 'button'; ib.addEventListener('click', () => iptalAc(s, g)); ic.append(ib); }
+        }
+        row.append(ad, ic); sl.append(row);
+      });
+      kart.append(t, sl); kap.append(kart);
+    });
+  }
+
+  const slotYazi = (s, g) => { const [y, m, d] = g.tarih.split('-').map(Number); return d + ' ' + AYLAR[m - 1] + ' ' + g.gun + ' · ' + s.ad; };
+  function rezAc(s, g) { aktifSlot = s; $('#rezSlot').textContent = slotYazi(s, g); $('#rezHata').textContent = ''; $('#rezDlg').showModal(); }
+  function iptalAc(s, g) { aktifSlot = s; $('#iptalSlot').textContent = slotYazi(s, g) + ' — ' + s.grup + ', ' + s.kisi; $('#iptalHata').textContent = ''; $('#iptalForm').reset(); $('#iptalDlg').showModal(); }
+
+  async function gonder(govde) {
+    // text/plain: Apps Script ile tarayıcı ön-kontrolüne (CORS preflight) takılmamak için
+    const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(govde) });
+    return r.json();
+  }
+
+  $('#rezForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.target), btn = ev.target.querySelector('.ana');
+    if (!/^\d{4}$/.test(f.get('pin'))) { $('#rezHata').textContent = 'İptal şifresi 4 haneli bir sayı olmalı.'; return; }
+    btn.disabled = true; btn.textContent = 'Kaydediliyor…';
+    try {
+      const d = await gonder({ islem: 'rezerve', slot: aktifSlot.key, ad: f.get('ad'), grup: f.get('grup'), numune: f.get('numune'), aciklama: f.get('aciklama'), pin: f.get('pin') });
+      if (d.ok) { $('#rezDlg').close(); ev.target.querySelector('[name=pin]').value = ''; toast('Rezervasyon alındı. İptal şifreni unutma.'); yukle(); }
+      else { $('#rezHata').textContent = d.hata; if (/alındı/.test(d.hata)) yukle(true); }
+    } catch (e) { $('#rezHata').textContent = 'Bağlantı hatası, tekrar deneyin.'; }
+    btn.disabled = false; btn.textContent = 'Rezerve et';
+  });
+
+  $('#iptalForm').addEventListener('submit', async ev => {
+    ev.preventDefault();
+    const f = new FormData(ev.target), btn = ev.target.querySelector('.ana');
+    btn.disabled = true; btn.textContent = 'İptal ediliyor…';
+    try {
+      const d = await gonder({ islem: 'iptal', slot: aktifSlot.key, pin: f.get('pin') });
+      if (d.ok) { $('#iptalDlg').close(); toast('Rezervasyon iptal edildi.'); yukle(); }
+      else $('#iptalHata').textContent = d.hata;
+    } catch (e) { $('#iptalHata').textContent = 'Bağlantı hatası, tekrar deneyin.'; }
+    btn.disabled = false; btn.textContent = 'İptal et';
+  });
+
+  document.querySelectorAll('[data-kapat]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
+  $('#sadeceBos').addEventListener('change', () => veri && ciz());
+  yukle();
+  setInterval(() => { if (!document.querySelector('dialog[open]')) yukle(true); }, 60000);
+}
+</script>
+</body>
+</html>
